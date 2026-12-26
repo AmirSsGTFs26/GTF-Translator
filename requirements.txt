@@ -1,0 +1,2 @@
+customtkinter==6.0.0
+argostranslate==1.10.0
