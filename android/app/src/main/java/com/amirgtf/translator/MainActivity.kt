@@ -307,12 +307,20 @@ class MainActivity : Activity() {
             status.text = "زبان مبدأ و مقصد یکسان هستند."
             return
         }
-        val translator = Translation.getClient(
-            TranslatorOptions.Builder().setSourceLanguage(sourceTag).setTargetLanguage(targetTag).build()
-        )
         status.text = "در حال بررسی مدل‌های دانلودشده..."
-        translator.downloadModelIfNeeded(DownloadConditions.Builder().build())
-            .addOnSuccessListener {
+        RemoteModelManager.getInstance()
+            .getDownloadedModels(TranslateRemoteModel::class.java)
+            .addOnSuccessListener { models ->
+                val downloaded = models.map { it.language }.toSet()
+                val missing = listOf(sourceCode, targetCode).distinct().filter { !downloaded.contains(it) }
+                if (missing.isNotEmpty()) {
+                    status.text = "مدل زبان مبدأ یا مقصد دانلود نشده است. ابتدا از صفحه دانلودها آن را دریافت کن."
+                    toast("ابتدا مدل هر دو زبان را از بخش دانلودها دریافت کن.")
+                    return@addOnSuccessListener
+                }
+                val translator = Translation.getClient(
+                    TranslatorOptions.Builder().setSourceLanguage(sourceTag).setTargetLanguage(targetTag).build()
+                )
                 status.text = "مدل‌ها آماده‌اند؛ در حال ترجمه..."
                 translator.translate(text)
                     .addOnSuccessListener { translated ->
@@ -328,8 +336,7 @@ class MainActivity : Activity() {
                     }
             }
             .addOnFailureListener {
-                status.text = "مدل دانلود نشده یا دریافت آن ناموفق بود. به صفحه دانلودها برو."
-                translator.close()
+                status.text = "بررسی مدل‌های دانلودشده ناموفق بود."
             }
     }
 
