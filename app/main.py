@@ -74,9 +74,11 @@ def translate_offline(text, source_code, target_code):
     source_lang = by_code[source_code]
     target_lang = by_code[target_code]
 
+    direct_error = None
     try:
         return source_lang.get_translation(target_lang).translate(text)
-    except Exception as direct_error:
+    except Exception as exc:
+        direct_error = exc
         if source_code == "en" or target_code == "en":
             raise RuntimeError(
                 "مدل مستقیم این جفت‌زبان نصب نیست. مدل مناسب را نصب کن."
